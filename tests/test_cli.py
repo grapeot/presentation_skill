@@ -1,19 +1,24 @@
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 
 ROOT = Path(__file__).resolve().parents[1]
+CLI = [sys.executable, str(ROOT / "scripts" / "presentation-skill.py")]
+ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 
 def test_script_help_renders():
     result = subprocess.run(
-        [str(ROOT / "scripts" / "presentation-skill"), "--help"],
+        [*CLI, "--help"],
         cwd=ROOT,
         text=True,
         capture_output=True,
         check=True,
+        env=ENV,
     )
     assert "Create starter artifacts" in result.stdout
 
@@ -22,7 +27,7 @@ def test_script_creates_image_starter(tmp_path: Path):
     out = tmp_path / "deck"
     subprocess.run(
         [
-            str(ROOT / "scripts" / "presentation-skill"),
+            *CLI,
             "Launch narrative",
             "--mode",
             "image",
@@ -33,6 +38,7 @@ def test_script_creates_image_starter(tmp_path: Path):
         text=True,
         capture_output=True,
         check=True,
+        env=ENV,
     )
     assert (out / "deck_plan.md").exists()
     assert (out / "visual_guideline.md").exists()
@@ -44,7 +50,7 @@ def test_script_creates_html_starter(tmp_path: Path):
     out = tmp_path / "deck"
     subprocess.run(
         [
-            str(ROOT / "scripts" / "presentation-skill"),
+            *CLI,
             "Interactive demo",
             "--mode",
             "html",
@@ -57,6 +63,7 @@ def test_script_creates_html_starter(tmp_path: Path):
         text=True,
         capture_output=True,
         check=True,
+        env=ENV,
     )
     assert (out / "deck_plan.md").exists()
     assert (out / "index.html").exists()
@@ -77,7 +84,7 @@ def test_reveal_mode_is_an_html_compatibility_alias(tmp_path: Path):
     out = tmp_path / "deck"
     subprocess.run(
         [
-            str(ROOT / "scripts" / "presentation-skill"),
+            *CLI,
             "Legacy request",
             "--mode",
             "reveal",
@@ -88,6 +95,7 @@ def test_reveal_mode_is_an_html_compatibility_alias(tmp_path: Path):
         text=True,
         capture_output=True,
         check=True,
+        env=ENV,
     )
     assert "Mode: html" in (out / "deck_plan.md").read_text(encoding="utf-8")
 
@@ -101,7 +109,7 @@ def test_script_prepares_transparent_asset(tmp_path: Path):
 
     subprocess.run(
         [
-            str(ROOT / "scripts" / "presentation-skill"),
+            *CLI,
             "prepare-asset",
             str(source),
             str(output),
@@ -114,6 +122,7 @@ def test_script_prepares_transparent_asset(tmp_path: Path):
         text=True,
         capture_output=True,
         check=True,
+        env=ENV,
     )
 
     result = Image.open(output).convert("RGBA")

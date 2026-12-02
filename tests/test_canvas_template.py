@@ -1,5 +1,6 @@
 """Offline checks on the canvas (HTML mode) template: the builder regenerates frames, every data-in/slot
 references a slide in the table, and copy conversion round-trips."""
+import os
 import re
 import shutil
 import subprocess
@@ -42,6 +43,18 @@ def test_copy_round_trip(tmp_path: Path):
     html = (deck / "index.html").read_text(encoding="utf-8")
     for slot in re.findall(r'data-slot="([a-z_0-9]+)\.([a-z_0-9]+)"', html):
         assert f'"{slot[1]}"' in js, slot
+
+
+def test_copy_to_js_prints_only_ascii(tmp_path: Path):
+    """The starter tool must not crash on Windows consoles with a non-UTF-8 code page."""
+    deck = _copy(tmp_path)
+    env = {**os.environ, "PYTHONIOENCODING": "ascii"}
+    result = subprocess.run(
+        [sys.executable, "tools/copy_to_js.py"],
+        cwd=deck, capture_output=True, text=True, env=env,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "~" in result.stdout
 
 
 def test_engine_keeps_canvas_on_phones_and_navigates_by_touch():

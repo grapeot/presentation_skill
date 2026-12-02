@@ -54,4 +54,6 @@ uv pip install --python .venv/bin/python -e '.[dev]'
 scripts/presentation-skill --help
 ```
 
+On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python` and call the cross-platform launcher with `python scripts/presentation-skill.py --help` (the bash wrapper and the `uv` commands above are POSIX-oriented). The test suite uses that launcher on every platform.
+
 The tests are offline and validate the planning contract, starter artifact generation, PDF export, and installation contract. The HTML PDF export tests drive a local headless Chromium when Playwright is installed (`uv pip install --python .venv/bin/python -e '.[dev,pdf-html]'` and `.venv/bin/python -m playwright install chromium`) and are skipped otherwise.

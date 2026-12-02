@@ -1,6 +1,8 @@
 import json
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,6 +20,8 @@ from presentation_skill.export_pptx import (  # noqa: E402
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+CLI = [sys.executable, str(ROOT / "scripts" / "presentation-skill.py")]
+ENV = {**os.environ, "PYTHONIOENCODING": "utf-8"}
 
 
 def _write_spec(tmp_path: Path, slides: list[dict], **extra) -> Path:
@@ -230,8 +234,8 @@ def test_cli_build_pptx(tmp_path: Path):
     spec = _write_spec(tmp_path, _sample_slides())
     out = tmp_path / "out" / "deck.pptx"
     result = subprocess.run(
-        [str(ROOT / "scripts" / "presentation-skill"), "build-pptx", str(spec), "--output", str(out)],
-        cwd=ROOT, text=True, capture_output=True,
+        [*CLI, "build-pptx", str(spec), "--output", str(out)],
+        cwd=ROOT, text=True, capture_output=True, env=ENV,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert out.exists()
@@ -242,8 +246,8 @@ def test_cli_build_pptx_bad_spec_exits_2(tmp_path: Path):
     path = tmp_path / "deck.json"
     path.write_text('{"slides": [{"elements": [{"type": "text", "box": [0, 0, 1, 1], "align": "justify"}]}]}')
     result = subprocess.run(
-        [str(ROOT / "scripts" / "presentation-skill"), "build-pptx", str(path)],
-        cwd=ROOT, text=True, capture_output=True,
+        [*CLI, "build-pptx", str(path)],
+        cwd=ROOT, text=True, capture_output=True, env=ENV,
     )
     assert result.returncode == 2
     assert "'align' must be" in result.stdout
@@ -252,9 +256,9 @@ def test_cli_build_pptx_bad_spec_exits_2(tmp_path: Path):
 
 def test_init_pptx_starter_builds(tmp_path: Path):
     out = tmp_path / "deck"
-    subprocess.run([str(ROOT / "scripts" / "presentation-skill"), "Thermal transport",
+    subprocess.run([*CLI, "Thermal transport",
                     "--request", "an editable deck for Google Slides", "--output", str(out)],
-                   cwd=ROOT, text=True, capture_output=True, check=True)
+                   cwd=ROOT, text=True, capture_output=True, check=True, env=ENV)
     assert "Mode: pptx" in (out / "deck_plan.md").read_text()
     assert build_pptx(out / "slides.json").warnings == []
 
@@ -272,9 +276,9 @@ def test_render_writes_pages_and_contact_sheet(tmp_path: Path):
 def test_cli_build_pptx_with_render(tmp_path: Path):
     spec = _write_spec(tmp_path, _sample_slides())
     result = subprocess.run(
-        [str(ROOT / "scripts" / "presentation-skill"), "build-pptx", str(spec), "--render",
+        [*CLI, "build-pptx", str(spec), "--render",
          str(tmp_path / "render"), "--dpi", "30"],
-        cwd=ROOT, text=True, capture_output=True,
+        cwd=ROOT, text=True, capture_output=True, env=ENV,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert (tmp_path / "render" / "contact_sheet.png").exists()

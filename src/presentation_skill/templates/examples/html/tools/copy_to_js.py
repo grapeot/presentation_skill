@@ -42,6 +42,6 @@ for line in problems:
     print("PROBLEM", line)
 spoken = lambda t: " ".join(p for p in re.split(r"\n\s*\n", t) if not DIRECTION.match(p.strip()))
 words = sum(len(spoken(v["notes"]).split()) for v in out.values())
-print(f"{len(out)} slides; {words} spoken words ≈ {words / 135:.1f} min at 135 wpm")
+print(f"{len(out)} slides; {words} spoken words ~ {words / 135:.1f} min at 135 wpm")
 if problems:
     sys.exit(1)
