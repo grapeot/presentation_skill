@@ -2,6 +2,14 @@
 
 ## Changelog
 
+### 2026-12-02
+
+- Added `scripts/presentation-skill.py`, a cross-platform Python launcher for the CLI. The bash wrapper is POSIX-only and looks for `.venv/bin/python`, which does not exist in a Windows venv; the launcher uses `sys.executable` and the repository's `src` path instead.
+- Updated the CLI and PPTX tests to invoke that launcher through `sys.executable`, with `PYTHONIOENCODING=utf-8`, so the offline suite no longer depends on executing a bash shebang script directly.
+- Made the generated HTML tool `tools/copy_to_js.py` print an ASCII `~` instead of `≈`; the original literal raised `UnicodeEncodeError` on Windows consoles using a legacy code page. Added a regression test that runs the tool with `PYTHONIOENCODING=ascii`.
+- Documented the Windows commands in the README.
+- Verified on Windows with Python 3.14: `.venv/Scripts/python.exe -m pytest -q` — 132 passed, 10 skipped (was 10 failed, 121 passed, 10 skipped before the change; all failures were caused by the two issues above). Privacy scan of changed files found no credentials, private paths or personal data.
+
 ### 2026-11-10
 
 - Upgraded the image-deck `tools/` template from GPT Image 2.5 to GPT Image 2.6 (`gpt-image-2.6-flare` / `gpt-image-2.6-sunburst`, released 2026-11-04, same per-token price, faster). Variant-by-size defaults are unchanged.
