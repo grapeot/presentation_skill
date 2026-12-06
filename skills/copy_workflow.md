@@ -7,7 +7,7 @@ Before you begin drafting any on-screen copy or writing speaker notes for an HTM
 | Role | Who | Owns |
 |---|---|---|
 | Editor and builder | This is the main agent | The core thesis, slide list, visual system, motion design, code, fact checking, and final acceptance |
-| Writer | A dedicated writing model running in a clean session; our reference setup uses Antigravity CLI (`agy --print`, `gemini-3.8-flash-high`) | Drafting all the on-screen copy as well as the spoken script |
+| Writer | A dedicated writing model running in a clean session; our reference setup uses Antigravity CLI (`agy --print`, `gemini-4-neon-high`) | Drafting all the on-screen copy as well as the spoken script |
 | Critic | A fresh sub-agent provided strictly with screenshots and an evaluation rubric | Finding and ranking visual issues ([critic_review.md](critic_review.md)) |
 
 In practice, a capable coding agent is much better at motion, layout, and following constraints, whereas a dedicated writing model produces far more natural prose. That's why you want to hand off the prose to the writer whenever possible. **If no separate writer is available, the builder writes the copy itself** against the same contracts and keeps the same drift checks in place. Whichever path you take, be sure to record it in `validation.md`.
